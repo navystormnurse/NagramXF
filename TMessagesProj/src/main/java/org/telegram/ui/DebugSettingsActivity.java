@@ -71,9 +71,7 @@ public class DebugSettingsActivity extends UniversalFragment {
     private static final int ID_INAPP_CAMERA = 7;
     private static final int ID_CLEAR_MEDIA_CACHE = 8;
     private static final int ID_CALL_SETTINGS = 9;
-    private static final int ID_CHECK_APP_UPDATE = 10;
     private static final int ID_VOIP_AUDIO_EFFECTS = 11;
-    private static final int ID_CLEAN_APP_UPDATE = 12;
     private static final int ID_RESET_SUGGESTIONS = 13;
     private static final int ID_CLEAR_WEBVIEW_CACHE = 14;
     private static final int ID_CLEAR_WEBVIEW_COOKIES = 15;
@@ -178,11 +176,7 @@ public class DebugSettingsActivity extends UniversalFragment {
         if (!BuildVars.DEBUG_VERSION) {
             items.add(UItem.asCheck(ID_LOGS, getString(R.string.DebugMenuEnableLogs)).setChecked(BuildVars.LOGS_ENABLED));
         }
-        if (BuildVars.DEBUG_PRIVATE_VERSION || ApplicationLoader.isStandaloneBuild() || ApplicationLoader.isBetaBuild()) {
-            items.add(UItem.asButton(ID_CHECK_APP_UPDATE, getString(R.string.DebugMenuCheckAppUpdate)));
-        }
         if (BuildVars.DEBUG_PRIVATE_VERSION) {
-            items.add(UItem.asButton(ID_CLEAN_APP_UPDATE, "Clean app update"));
             items.add(UItem.asButton(ID_SHARE_DEVICE_INFO, "Share device info"));
             items.add(UItem.asButton(ID_PERFORMANCE_CLASS, "Force performance class"));
         }
@@ -296,9 +290,6 @@ public class DebugSettingsActivity extends UniversalFragment {
             case ID_CALL_SETTINGS:
                 VoIPHelper.showCallDebugSettings(getParentActivity());
                 break;
-            case ID_CHECK_APP_UPDATE:
-                ((LaunchActivity) getParentActivity()).checkAppUpdate(true, null);
-                break;
             case ID_READ_ALL_DIALOGS:
                 getMessagesStorage().readAllDialogs(-1);
                 break;
@@ -335,11 +326,6 @@ public class DebugSettingsActivity extends UniversalFragment {
                 listView.adapter.update(true);
                 break;
             }
-            case ID_CLEAN_APP_UPDATE:
-                SharedConfig.pendingAppUpdate = null;
-                SharedConfig.saveConfig();
-                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateAvailable);
-                break;
             case ID_RESET_SUGGESTIONS: {
                 Set<String> suggestions = getMessagesController().pendingSuggestions;
                 suggestions.add("VALIDATE_PHONE_NUMBER");
