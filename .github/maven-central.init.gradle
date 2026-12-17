@@ -1,0 +1,33 @@
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+// GitHub-hosted runners can get HTTP 429 from Maven Central's default host.
+def mirror = URI.create('https://maven-central.storage-download.googleapis.com/maven2/')
+def useMirror = { repositories ->
+    repositories.withType(MavenArtifactRepository).all { repo ->
+        if (repo.url?.host == 'repo.maven.apache.org') {
+            repo.url = mirror
+        }
+    }
+}
+
+gradle.beforeSettings { settings ->
+    // Put the mirror ahead of Plugin Portal redirects, including in included builds.
+    settings.pluginManagement.repositories {
+        maven { url = mirror }
+        google {
+            content {
+                includeGroupByRegex('com\\.android.*')
+                includeGroupByRegex('com\\.google.*')
+                includeGroupByRegex('androidx.*')
+            }
+        }
+        gradlePluginPortal()
+    }
+    useMirror(settings.pluginManagement.repositories)
+    useMirror(settings.dependencyResolutionManagement.repositories)
+}
+
+gradle.beforeProject { project ->
+    useMirror(project.buildscript.repositories)
+    useMirror(project.repositories)
+}

@@ -41,7 +41,7 @@ jobs:
           printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
           export BUILD_TIMESTAMP=$(date +%s)
           echo '::add-matcher::.github/android-errors.json'
-          ./gradlew :TMessagesProj:assembleNormalStaging --build-cache
+          ./gradlew -I .github/maven-central.init.gradle :TMessagesProj:assembleNormalStaging --build-cache
       - name: Verify and stage the APK
         run: |
           set -euo pipefail
